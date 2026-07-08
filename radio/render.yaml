@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: radio-explorer
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 4 -k uvicorn.workers.UvicornWorker app:app -b 0.0.0.0:8000
+    plan: free
+    region: oregon
+    healthCheckPath: /api/health

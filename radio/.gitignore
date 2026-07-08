@@ -1,0 +1,16 @@
+# APK build artifacts
+*.apk
+android/app/build/
+android/.gradle/
+android/gradle/wrapper/gradle-wrapper.jar
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Radio cache (local station cache)
+/tmp/radio_cache/
+
+# Environment
+.env

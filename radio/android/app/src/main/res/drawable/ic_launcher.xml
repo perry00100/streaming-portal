@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <!-- 背景圆角矩形 -->
+    <path
+        android:fillColor="#6C63FF"
+        android:pathData="M20,20 L88,20 Q96,20 96,28 L96,80 Q96,88 88,88 L20,88 Q12,88 12,80 L12,28 Q12,20 20,20 Z" />
+    
+    <!-- 收音机主体 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.9"
+        android:pathData="M30,48 L78,48 Q81,48 81,51 L81,63 Q81,66 78,66 L30,66 Q27,66 27,63 L27,51 Q27,48 30,48 Z" />
+    
+    <!-- 扬声器格栅 -->
+    <path
+        android:fillColor="#6C63FF"
+        android:fillAlpha="0.7"
+        android:pathData="M35,54 L37,54 L37,56 L35,56 Z M41,54 L43,54 L43,56 L41,56 Z M47,54 L49,54 L49,56 L47,56 Z M53,54 L55,54 L55,56 L53,56 Z M59,54 L61,54 L61,56 L59,56 Z" />
+    
+    <!-- 左旋钮 -->
+    <path
+        android:fillColor="#6C63FF"
+        android:fillAlpha="0.8"
+        android:pathData="M34,60 A3,3 0 1,1 34,66 A3,3 0 1,1 34,60 Z" />
+    
+    <!-- 右旋钮 -->
+    <path
+        android:fillColor="#6C63FF"
+        android:fillAlpha="0.8"
+        android:pathData="M74,60 A3,3 0 1,1 74,66 A3,3 0 1,1 74,60 Z" />
+    
+    <!-- 天线 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.7"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFF"
+        android:pathData="M44,48 L44,38" />
+    
+    <!-- 天线球 -->
+    <path
+        android:fillColor="#FFC864"
+        android:fillAlpha="0.8"
+        android:pathData="M44,36 A2.5,2.5 0 1,1 44,41 A2.5,2.5 0 1,1 44,36 Z" />
+    
+    <!-- 电波弧线 -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeAlpha="0.5"
+        android:pathData="M67,33 A10,10 0 0,1 77,38" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeAlpha="0.35"
+        android:pathData="M70,28 A14,14 0 0,1 82,36" />
+</vector>

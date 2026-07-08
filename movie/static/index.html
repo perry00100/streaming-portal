@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>🎬 Movie Theatre - 电影放映室</title>
+<style>
+:root{--bg:#0a0a14;--bg2:#141428;--card:#1a1a30;--card-h:#222240;--inp:#141428;--t:#e8e8f0;--t2:#a0a0b8;--t3:#6a6a80;--ac:#e11d48;--ag:rgba(225,29,72,.25);--b:#2a2a40;--sh:0 8px 32px rgba(0,0,0,.5);--r:14px;--rs:10px}
+[data-theme="ocean"]{--ac:#3b82f6;--ag:rgba(59,130,246,.25);--card:#0f1a36;--card-h:#152548}
+[data-theme="emerald"]{--ac:#10b981;--ag:rgba(16,185,129,.25);--card:#0f2a1f;--card-h:#153a2d}
+[data-theme="amber"]{--ac:#f59e0b;--ag:rgba(245,158,11,.25);--card:#2a1f0a;--card-h:#3a2a10}
+[data-theme="purple"]{--ac:#a855f7;--ag:rgba(168,85,247,.25);--card:#1a0f2e;--card-h:#251540}
+[data-theme="light"]{--bg:#fafafa;--bg2:#f0f0f5;--card:#fff;--card-h:#f5f5fa;--inp:#fff;--t:#1a1a2e;--t2:#5a5a7a;--t3:#8a8aa0;--ac:#e11d48;--ag:rgba(225,29,72,.12);--b:#e0e0e8;--sh:0 4px 20px rgba(0,0,0,.06)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--t);min-height:100vh;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--b);border-radius:3px}
+
+/* Header */
+.hdr{position:sticky;top:0;z-index:100;background:rgba(10,10,20,.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--b);padding:10px 14px}
+.hdr-in{max-width:1400px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-size:1.35rem;font-weight:800;background:linear-gradient(135deg,var(--ac),#a855f7);-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap;cursor:pointer;user-select:none}
+.sbox{flex:1;min-width:180px;position:relative}
+.sbox input{width:100%;padding:9px 14px 9px 40px;background:var(--inp);border:1px solid var(--b);border-radius:24px;color:var(--t);font-size:.9rem;outline:none;transition:all .2s}
+.sbox input:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ag)}
+.sbox .si{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--t3)}
+.sclr{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--t3);cursor:pointer;font-size:1.1rem;display:none}
+.ctrls{display:flex;gap:5px;align-items:center}
+.bi{width:35px;height:35px;border-radius:50%;border:1px solid var(--b);background:var(--bg2);color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .2s}
+.bi:hover{border-color:var(--ac);color:var(--ac)}
+.bi.act{background:var(--ac);color:#fff;border-color:var(--ac)}
+.dd{position:relative}
+.ddm{position:absolute;top:100%;right:0;margin-top:6px;background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);box-shadow:var(--sh);min-width:150px;z-index:200;display:none;overflow:hidden}
+.ddm.show{display:block;animation:fIn .15s ease}
+@keyframes fIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.ddm .mi{padding:9px 14px;cursor:pointer;font-size:.83rem;display:flex;align-items:center;gap:8px;color:var(--t);transition:background .2s}
+.ddm .mi:hover{background:var(--card-h)}
+.ddm .mi.act{color:var(--ac);font-weight:600}
+.cdot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+
+/* Genre bar */
+.gbar{max-width:1400px;margin:0 auto;padding:8px 14px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.gbar::-webkit-scrollbar{display:none}
+.gtag{padding:5px 13px;border-radius:18px;white-space:nowrap;font-size:.8rem;cursor:pointer;user-select:none;background:var(--bg2);border:1px solid var(--b);color:var(--t2);transition:all .2s}
+.gtag:hover{border-color:var(--ac);color:var(--ac)}
+.gtag.act{background:var(--ac);color:#fff;border-color:var(--ac)}
+
+/* Main */
+.main{max-width:1400px;margin:0 auto;padding:10px 14px}
+.stats{font-size:.8rem;color:var(--t3);margin-bottom:12px}
+
+/* Movie grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+
+/* Movie card */
+.mcard{background:var(--card);border:1px solid var(--b);border-radius:var(--r);overflow:hidden;cursor:pointer;transition:all .25s}
+.mcard:hover{border-color:var(--ac);box-shadow:0 0 24px var(--ag);transform:translateY(-4px)}
+.mcard .poster{position:relative;aspect-ratio:16/10;background:var(--bg2);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.mcard .poster img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.mcard:hover .poster img{transform:scale(1.05)}
+.mcard .poster .rating{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.75);color:#fbbf24;font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:6px;backdrop-filter:blur(4px)}
+.mcard .poster .play-overlay{position:absolute;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .3s}
+.mcard:hover .play-overlay{opacity:1}
+.play-overlay .play-btn{width:52px;height:52px;border-radius:50%;background:var(--ac);display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:#fff;box-shadow:0 4px 20px var(--ag)}
+.mcard .info{padding:12px}
+.mcard .mtitle{font-weight:700;font-size:.9rem;margin-bottom:6px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mcard .mmeta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:.73rem;color:var(--t2)}
+.mcard .myear{color:var(--t3)}
+.mcard .mdur{color:var(--t3)}
+
+/* Hero featured section */
+.hero{max-width:1400px;margin:0 auto 16px;padding:0 14px}
+.hero-inner{background:linear-gradient(135deg,var(--card),var(--bg2));border:1px solid var(--b);border-radius:var(--r);overflow:hidden;display:flex;position:relative}
+.hero-content{padding:24px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;z-index:1}
+.hero-title{font-size:1.8rem;font-weight:800;line-height:1.2}
+.hero-meta{display:flex;gap:12px;align-items:center;font-size:.85rem;color:var(--t2);flex-wrap:wrap}
+.hero-desc{font-size:.9rem;color:var(--t2);line-height:1.6;max-width:500px}
+.hero-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 24px;background:var(--ac);color:#fff;border:none;border-radius:24px;font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;align-self:flex-start}
+.hero-btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.hero-poster{width:280px;flex-shrink:0;position:relative;overflow:hidden}
+.hero-poster img{width:100%;height:100%;object-fit:cover}
+@media(max-width:768px){
+.hero-inner{flex-direction:column-reverse}
+.hero-poster{width:100%;height:180px}
+.hero-content{padding:16px}
+.hero-title{font-size:1.3rem}
+.hero-desc{font-size:.82rem}
+.grid{grid-template-columns:repeat(2,1fr);gap:10px}
+.mcard .info{padding:8px}
+.mcard .mtitle{font-size:.78rem}
+.mcard .mmeta{font-size:.68rem}
+.hdr-in{gap:6px}
+.logo{font-size:1.1rem}
+.bi{width:32px;height:32px;font-size:.9rem}
+.sbox input{font-size:.82rem;padding:7px 10px 7px 34px}
+.gtag{padding:4px 10px;font-size:.72rem}
+}
+@media(max-width:400px){
+.grid{grid-template-columns:repeat(2,1fr);gap:8px}
+.mcard .poster{aspect-ratio:16/11}
+}
+
+/* Player overlay */
+.povl{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.92);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center}
+.povl.show{display:flex}
+.pcont{width:95vw;max-width:1000px;background:#000;border-radius:var(--r);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.phdr{padding:10px 14px;background:var(--bg2);display:flex;align-items:center;justify-content:space-between}
+.pttl{font-weight:700;font-size:.9rem;color:var(--t)}
+.pcls{width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,.1);color:#fff;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.pcls:hover{background:rgba(255,255,255,.2)}
+.pvid{position:relative;aspect-ratio:16/9;background:#000}
+.pvid iframe{width:100%;height:100%;border:none;position:absolute;inset:0}
+.pvid .perr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;gap:10px;font-size:.9rem;background:rgba(0,0,0,.8)}
+.pinfo{padding:10px 14px;background:var(--bg2);display:flex;gap:10px;align-items:center;font-size:.8rem;color:var(--t2);flex-wrap:wrap}
+.pinfo .ptag{padding:3px 10px;border-radius:10px;background:rgba(225,29,72,.15);color:var(--ac);font-size:.72rem}
+
+/* Loading & empty */
+.loading{text-align:center;padding:60px 20px;color:var(--t3)}
+.spinner{width:36px;height:36px;border:3px solid var(--b);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:60px 20px;color:var(--t3)}
+.empty .eicon{font-size:3.5rem;margin-bottom:12px}
+
+/* Pagination */
+.pag{display:flex;justify-content:center;gap:6px;margin-top:18px;flex-wrap:wrap}
+.pbtn{padding:7px 12px;border-radius:var(--rs);border:1px solid var(--b);background:var(--bg2);color:var(--t2);cursor:pointer;font-size:.82rem;transition:all .2s}
+.pbtn:hover{border-color:var(--ac);color:var(--ac)}
+.pbtn.act{background:var(--ac);color:#fff;border-color:var(--ac)}
+.pbtn:disabled{opacity:.4;cursor:not-allowed}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--bg2);color:var(--t);padding:9px 20px;border-radius:20px;font-size:.82rem;box-shadow:var(--sh);border:1px solid var(--b);z-index:2000;animation:tIn .3s ease;display:none}
+@keyframes tIn{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+</style>
+</head>
+<body data-theme="dark">
+
+<header class="hdr"><div class="hdr-in">
+<div class="logo" onclick="resetAll()">🎬 Movie Theatre</div>
+<div class="sbox">
+<span class="si">🔍</span>
+<input id="si" placeholder="搜索电影…" autocomplete="off">
+<button class="sclr" id="sc" onclick="clearSearch()">✕</button>
+</div>
+<div class="ctrls">
+<div class="dd"><button class="bi" id="lbtn" onclick="toggleDD('lm')">🌐</button>
+<div class="ddm" id="lm">
+<div class="mi act" onclick="setLang('zh')">🇨🇳 中文</div>
+<div class="mi" onclick="setLang('en')">🇺🇸 English</div>
+<div class="mi" onclick="setLang('ja')">🇯🇵 日本語</div>
+<div class="mi" onclick="setLang('ko')">🇰🇷 한국어</div>
+</div></div>
+<div class="dd"><button class="bi" id="tbtn" onclick="toggleDD('tm')">🎨</button>
+<div class="ddm" id="tm">
+<div class="mi act" onclick="setTheme('dark')"><span class="cdot" style="background:#e11d48"></span>影院红</div>
+<div class="mi" onclick="setTheme('ocean')"><span class="cdot" style="background:#3b82f6"></span>海洋蓝</div>
+<div class="mi" onclick="setTheme('emerald')"><span class="cdot" style="background:#10b981"></span>翡翠绿</div>
+<div class="mi" onclick="setTheme('amber')"><span class="cdot" style="background:#f59e0b"></span>琥珀金</div>
+<div class="mi" onclick="setTheme('purple')"><span class="cdot" style="background:#a855f7"></span>梦幻紫</div>
+<div class="mi" onclick="setTheme('light')"><span class="cdot" style="background:#e11d48"></span>明亮</div>
+</div></div>
+</div>
+</div></header>
+
+<div class="gbar" id="gbar"><span class="gtag act" data-genre="" onclick="setGenre('')">🎞️ 全部</span></div>
+
+<div class="hero" id="hero" style="display:none">
+<div class="hero-inner">
+<div class="hero-content">
+<div class="hero-title" id="hero-title"></div>
+<div class="hero-meta" id="hero-meta"></div>
+<div class="hero-desc" id="hero-desc"></div>
+<button class="hero-btn" id="hero-btn" onclick="openMovie(heroMovieId)">▶ 立即播放</button>
+</div>
+<div class="hero-poster"><img id="hero-img" src="" alt=""></div>
+</div>
+</div>
+
+<div class="main">
+<div class="stats" id="stats">加载中…</div>
+<div class="grid" id="grid"><div class="loading"><div class="spinner"></div><p>正在加载电影库…</p></div></div>
+<div class="pag" id="pag"></div>
+</div>
+
+<!-- Player -->
+<div class="povl" id="povl" onclick="if(event.target===this)closePlayer()">
+<div class="pcont">
+<div class="phdr"><span class="pttl" id="pttl">电影</span><button class="pcls" onclick="closePlayer()">✕</button></div>
+<div class="pvid" id="pvid">
+<iframe id="piframe" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+<div class="perr" id="perr" style="display:none"><span style="font-size:2.5rem">📽️</span><span>无法加载播放器</span></div>
+</div>
+<div class="pinfo" id="pinfo"></div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// === State ===
+let page=1,search='',genre='',lang='zh',theme='dark',total=0,timer=null,heroMovieId=null;
+let allGenres=[],heroMovies=[];
+
+// === i18n ===
+const L={zh:{all:'全部',loading:'正在加载电影库…',noresult:'没有找到匹配的电影',tryother:'请尝试其他关键词',play:'▶ 立即播放',rating:'评分',year:'年',prev:'上页',next:'下页',randomHero:'精选推荐'},en:{all:'All',loading:'Loading movie library…',noresult:'No movies found',tryother:'Try other keywords',play:'▶ Play Now',rating:'Rating',year:'',prev:'Prev',next:'Next',randomHero:'Featured'},ja:{all:'全て',loading:'読み込み中…',noresult:'見つかりません',tryother:'他のキーワードを試す',play:'▶ 再生',rating:'評価',year:'年',prev:'前',next:'次',randomHero:'おすすめ'},ko:{all:'전체',loading:'로딩 중…',noresult:'영화 없음',tryother:'다른 키워드',play:'▶ 재생',rating:'평점',year:'년',prev:'이전',next:'다음',randomHero:'추천'}};
+function T(k){return (L[lang]||L.zh)[k]||L.zh[k]||k}
+
+// === Theme & Language ===
+function setLang(l){lang=l;localStorage.setItem('mvl_lang',l);document.querySelectorAll('#lm .mi').forEach(m=>m.classList.toggle('act',(m.getAttribute('onclick')||'').includes(`'${l}'`)));closeDD();updateUI()}
+function setTheme(t){theme=t;if(t==='dark')document.body.removeAttribute('data-theme');else document.body.setAttribute('data-theme',t);localStorage.setItem('mvl_theme',t);document.querySelectorAll('#tm .mi').forEach(m=>m.classList.remove('act'));let ms=document.querySelectorAll('#tm .mi');ms.forEach(m=>{let o=m.getAttribute('onclick')||'';if(o.includes(`'${t}'`))m.classList.add('act')});if(t==='dark')ms[0].classList.add('act');closeDD();toast('🎨 '+(t==='dark'?'影院红':t))}
+function toggleDD(id){let m=document.getElementById(id),o=m.classList.contains('show');closeDD();if(!o)m.classList.add('show')}
+function closeDD(){document.querySelectorAll('.ddm').forEach(m=>m.classList.remove('show'))}
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))closeDD()})
+
+// === API ===
+async function api(url){try{let r=await fetch(url);if(!r.ok)throw Error(r.status);return await r.json()}catch(e){console.error(e);return null}}
+
+// === Load Movies ===
+async function loadMovies(){
+grid.innerHTML='<div class="loading"><div class="spinner"></div><p>'+T('loading')+'</p></div>';
+let u='/movie/api/movies?page='+page+'&page_size=36';
+if(search)u+='&search='+encodeURIComponent(search);
+if(genre)u+='&genre='+encodeURIComponent(genre);
+let d=await api(u);
+if(!d){grid.innerHTML='<div class="empty"><div class="eicon">⚠️</div><p>加载失败</p></div>';return}
+total=d.total;
+stats.textContent='共 '+total+' 部电影'+(search?' · 搜索: '+search:'')+(genre?' · '+genre:'');
+renderMovies(d.movies);
+renderPag(d);
+showHero(d.movies);
+}
+
+function renderMovies(movies){
+if(!movies.length){grid.innerHTML='<div class="empty"><div class="eicon">🎞️</div><p>'+T('noresult')+'</p><p style="font-size:.8rem">'+T('tryother')+'</p></div>';return}
+grid.innerHTML=movies.map(m=>`
+<div class="mcard" onclick="openMovie(${m.id})">
+<div class="poster">
+<img src="${m.poster}" alt="${m.title}" loading="lazy" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 320 180%22><rect fill=%22%23141428%22 width=%22320%22 height=%22180%22/><text x=%22160%22 y=%22100%22 text-anchor=%22middle%22 fill=%22%236a6a80%22 font-size=%2240%22>🎬</text></svg>'">
+<span class="rating">⭐ ${m.rating}</span>
+<div class="play-overlay"><span class="play-btn">▶</span></div>
+</div>
+<div class="info">
+<div class="mtitle">${m.title}</div>
+<div class="mmeta">
+<span class="myear">${m.year}</span>
+<span>·</span>
+<span>${m.genre}</span>
+<span>·</span>
+<span class="mdur">${m.duration}</span>
+</div>
+</div>
+</div>`).join('')
+}
+
+function showHero(movies){
+if(page>1||search||genre){document.getElementById('hero').style.display='none';return}
+let picks=movies.filter(m=>m.rating>=7.0);
+if(!picks.length)picks=movies;
+let m=picks[Math.floor(Math.random()*picks.length)];
+if(!m)return;
+heroMovieId=m.id;
+document.getElementById('hero').style.display='block';
+document.getElementById('hero-title').textContent=m.title;
+document.getElementById('hero-meta').innerHTML=`⭐ ${m.rating} · ${m.year}年 · ${m.genre} · ${m.duration}`;
+document.getElementById('hero-desc').textContent=m.desc;
+document.getElementById('hero-img').src=m.poster;
+document.getElementById('hero-btn').textContent=T('play');
+}
+
+function renderPag(d){
+if(d.total_pages<=1){pag.innerHTML='';return}
+let h='',tp=d.total_pages,sp=Math.max(1,page-2),ep=Math.min(tp,page+2);
+h+='<button class="pbtn" onclick="goPage('+(page-1)+')" '+(page<=1?'disabled':'')+'>'+T('prev')+'</button>';
+if(sp>1)h+='<button class="pbtn" onclick="goPage(1)">1</button>';
+if(sp>2)h+='<span style="padding:7px;color:var(--t3)">…</span>';
+for(let i=sp;i<=ep;i++)h+='<button class="pbtn'+(i===page?' act':'')+'" onclick="goPage('+i+')">'+i+'</button>';
+if(ep<tp-1)h+='<span style="padding:7px;color:var(--t3)">…</span>';
+if(ep<tp)h+='<button class="pbtn" onclick="goPage('+tp+')">'+tp+'</button>';
+h+='<button class="pbtn" onclick="goPage('+(page+1)+')" '+(page>=tp?'disabled':'')+'>'+T('next')+'</button>';
+pag.innerHTML=h
+}
+function goPage(p){page=p;loadMovies();window.scrollTo({top:300,behavior:'smooth'})}
+
+// === Genres ===
+async function loadGenres(){
+let d=await api('/movie/api/genres');
+if(!d)return;allGenres=d.genres||[];
+gbar.innerHTML='<span class="gtag'+(genre?'':' act')+'" data-genre="" onclick="setGenre(\'\')">🎞️ '+T('all')+'</span>'+allGenres.map(g=>'<span class="gtag'+(genre===g.name?' act':'')+'" data-genre="'+g.name+'" onclick="setGenre(\''+g.name+'\')">'+g.name+' <small>('+g.count+')</small></span>').join('')
+}
+function setGenre(g){genre=g;page=1;loadGenres();loadMovies()}
+
+// === Search ===
+let si=document.getElementById('si'),sc=document.getElementById('sc');
+si.addEventListener('input',()=>{let v=si.value.trim();sc.style.display=v?'block':'none';clearTimeout(timer);timer=setTimeout(()=>{search=v;page=1;loadMovies()},400)});
+function clearSearch(){si.value='';sc.style.display='none';search='';page=1;loadMovies()}
+function resetAll(){clearSearch();genre='';page=1;loadGenres();loadMovies()}
+
+// === Player ===
+async function openMovie(id){
+let d=await api('/movie/api/movie/'+id);
+if(!d){toast('❌ 电影信息加载失败');return}
+pttl.textContent=d.title;
+piframe.src=d.embed_url;
+document.getElementById('perr').style.display='none';
+pinfo.innerHTML='<span>⭐ '+d.rating+'</span><span class="ptag">'+d.genre+'</span><span>'+d.year+'年</span><span>'+d.duration+'</span>';
+povl.classList.add('show');
+document.body.style.overflow='hidden';
+}
+function closePlayer(){
+povl.classList.remove('show');document.body.style.overflow='';
+piframe.src='';
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePlayer()});
+
+// === Utils ===
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2000)}
+function updateUI(){loadMovies();loadGenres()}
+
+// === Init ===
+function init(){
+let st=localStorage.getItem('mvl_theme'),sl=localStorage.getItem('mvl_lang');
+if(st)setTheme(st);if(sl)setLang(sl);
+loadMovies();loadGenres()
+}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全球电台探索</title>
+<link rel="stylesheet" href="style.css?v=3">
+<link rel="manifest" href="/radio/manifest.json">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="电台探索">
+<meta name="theme-color" content="#6c63ff">
+</head>
+<body>
+
+<!-- 顶部导航 -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo" onclick="switchView('home')">
+      <span class="logo-icon">📻</span>
+      <span class="logo-text">全球电台探索</span>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" onclick="switchView('home')" data-view="home">首页</button>
+      <button class="nav-btn" onclick="switchView('regions')" data-view="regions">按地区</button>
+      <button class="nav-btn" onclick="switchView('genres')" data-view="genres">按类型</button>
+      <button class="nav-btn" onclick="switchView('search')" data-view="search">搜索</button>
+    </nav>
+    <div class="header-right">
+      <span id="statsDisplay" class="stats-badge">加载中...</span>
+    </div>
+  </div>
+</header>
+
+<!-- 主要内容容器 -->
+<main class="main-content">
+
+  <!-- ======== 首页视图 ======== -->
+  <section id="view-home" class="view active">
+    <div class="hero">
+      <h1>探索全球电台</h1>
+      <p>浏览来自世界各地的广播电台，按地区或内容类型快速发现你喜爱的节目</p>
+    </div>
+    <div class="home-grid">
+      <div class="home-card" onclick="switchView('regions')">
+        <div class="card-icon">🌍</div>
+        <h3>按地区浏览</h3>
+        <p>按大洲和国家浏览电台，发现全球各地的声音</p>
+      </div>
+      <div class="home-card" onclick="switchView('genres')">
+        <div class="card-icon">🎵</div>
+        <h3>按类型浏览</h3>
+        <p>按音乐风格、新闻、谈话等节目类型筛选电台</p>
+      </div>
+      <div class="home-card" onclick="switchView('search')">
+        <div class="card-icon">🔍</div>
+        <h3>搜索电台</h3>
+        <p>输入电台名称、国家或语言快速定位目标电台</p>
+      </div>
+      <div class="home-card" onclick="loadTopStations()">
+        <div class="card-icon">🔥</div>
+        <h3>热门电台</h3>
+        <p>查看全球最受欢迎的热门电台排行</p>
+      </div>
+    </div>
+    <div id="topStationsContainer"></div>
+  </section>
+
+  <!-- ======== 按地区视图 ======== -->
+  <section id="view-regions" class="view">
+    <div class="view-header">
+      <h2>🌍 按地区浏览电台</h2>
+      <p>选择大洲或国家，发现当地电台节目</p>
+    </div>
+    <div id="regionTabs" class="tabs"></div>
+    <div id="countryList" class="country-grid"></div>
+    <div id="regionStations" class="station-section"></div>
+  </section>
+
+  <!-- ======== 按类型视图 ======== -->
+  <section id="view-genres" class="view">
+    <div class="view-header">
+      <h2>🎵 按内容类型浏览</h2>
+      <p>选择音乐风格、谈话、新闻等节目类型</p>
+    </div>
+    <div id="genreChips" class="genre-chips"></div>
+    <div id="genreStations" class="station-section"></div>
+  </section>
+
+  <!-- ======== 搜索视图 ======== -->
+  <section id="view-search" class="view">
+    <div class="view-header">
+      <h2>🔍 搜索电台</h2>
+    </div>
+    <div class="search-box">
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="输入电台名称、关键词..." />
+        <select id="searchCountry">
+          <option value="">所有国家/地区</option>
+        </select>
+        <select id="searchTag">
+          <option value="">所有类型</option>
+        </select>
+        <button id="searchBtn" onclick="doSearch()">搜索</button>
+      </div>
+    </div>
+    <div id="searchResults" class="station-section"></div>
+  </section>
+
+  <!-- 加载指示器 -->
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <p>加载中...</p>
+  </div>
+
+</main>
+
+<!-- ======== 底部播放器 ======== -->
+<div id="player" class="player hidden">
+  <div class="player-inner">
+    <div class="player-info">
+      <img id="playerFavicon" class="player-favicon" src="" alt="" />
+      <div class="player-meta">
+        <span id="playerName" class="player-name">未知电台</span>
+        <span id="playerTag" class="player-tag"></span>
+      </div>
+    </div>
+    <div class="player-controls">
+      <button id="playBtn" class="play-btn" onclick="togglePlay()">▶</button>
+      <div class="player-status">
+        <span id="playerStatus" class="status-idle">就绪</span>
+        <span id="playerBitrate" class="player-bitrate"></span>
+      </div>
+    </div>
+    <div class="player-volume">
+      <span>🔊</span>
+      <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.8" oninput="setVolume(this.value)" />
+    </div>
+    <button class="player-close" onclick="closePlayer()">✕</button>
+  </div>
+  <audio id="audioPlayer" preload="none"></audio>
+</div>
+
+<script src="app.js?v=3"></script>
+<script>
+// 注册 Service Worker，支持 PWA 安装到手机
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').then(reg => {
+      console.log('SW registered:', reg.scope);
+    }).catch(err => {
+      console.warn('SW registration failed:', err);
+    });
+  });
+}
+
+// 监听 beforeinstallprompt 事件
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // 添加安装按钮提示（可选）
+  setTimeout(() => {
+    if (deferredPrompt && !window.matchMedia('(display-mode: standalone)').matches) {
+      const installBanner = document.createElement('div');
+      installBanner.className = 'install-banner';
+      installBanner.innerHTML = `
+        <span>📻 安装「电台探索」APP</span>
+        <button onclick="installApp()">安装</button>
+        <button onclick="this.parentElement.remove()" class="dismiss">✕</button>
+      `;
+      document.body.appendChild(installBanner);
+      setTimeout(() => installBanner.classList.add('show'), 500);
+    }
+  }, 3000);
+});
+
+function installApp() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(result => {
+    if (result.outcome === 'accepted') {
+      console.log('User installed the PWA');
+    }
+    deferredPrompt = null;
+    const banner = document.querySelector('.install-banner');
+    if (banner) banner.remove();
+  });
+}
+</script>
+</body>
+</html>

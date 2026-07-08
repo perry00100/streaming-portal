@@ -1,0 +1,38 @@
+{
+  "packageId": "com.radioexplorer.app",
+  "host": "webview.e2b.bj4.sandbox.cloudstudio.club",
+  "name": "全球电台探索",
+  "launcherName": "电台探索",
+  "display": "standalone",
+  "themeColor": "#6c63ff",
+  "backgroundColor": "#0f0f1a",
+  "enableNotifications": false,
+  "startUrl": "/?x-cs-sandbox-id=11fb11daa9834a22a3700cf864ffb86a\u0026x-cs-sandbox-port=8000",
+  "appVersion": "1.0.0",
+  "navigationColor": "#0f0f1a",
+  "navigationColorDark": "#0f0f1a",
+  "navigationDividerColor": "#2a2a4a",
+  "navigationDividerColorDark": "#2a2a4a",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": null,
+    "alias": null
+  },
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "radio-explorer",
+  "webManifestUrl": "https://webview.e2b.bj4.sandbox.cloudstudio.club/manifest.json?x-cs-sandbox-id=11fb11daa9834a22a3700cf864ffb86a&x-cs-sandbox-port=8000",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaAccount": false,
+  "minSdk": 19,
+  "targetSdk": 33,
+  "orientation": "portrait",
+  "additionalSigningOptions": {},
+  "appVersion": "1.0.0"
+}
