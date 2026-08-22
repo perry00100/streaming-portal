@@ -17,15 +17,18 @@ const STATE = {
 };
 
 // ======== API 辅助 ========
+// 根据当前挂载路径计算 API 前缀（兼容独立运行与门户 /radio 子路径）
+const PREFIX = location.pathname.split('/')[1] ? '/' + location.pathname.split('/')[1] : '';
+
 const API = {
   async get(path) {
-    const resp = await fetch(`/radio/api${path}`);
+    const resp = await fetch(`${PREFIX}/api${path}`);
     if (!resp.ok) throw new Error(`API Error: ${resp.status}`);
     return resp.json();
   },
   async post(path) {
     // 静默上报，不阻塞
-    try { await fetch(`/radio/api${path}`, { method: 'POST' }); } catch {}
+    try { await fetch(`${PREFIX}/api${path}`, { method: 'POST' }); } catch {}
   },
   countries: () => API.get('/countries'),
   tags: (limit) => API.get(`/tags?limit=${limit || 100}`),

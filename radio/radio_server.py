@@ -14,10 +14,9 @@ import time
 import uuid as _uuid
 from urllib.parse import urlparse, unquote
 from collections import defaultdict
-from typing import Optional, AsyncGenerator
+from typing import Optional
 
 import httpx
-import aiohttp
 from fastapi import FastAPI, HTTPException, Query, Request
 from starlette.responses import StreamingResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -28,7 +27,8 @@ app = FastAPI(title="全球电台探索", version="1.0.0")
 
 # ---------- 安全配置 ----------
 RADIO_API_BASE = "https://de1.api.radio-browser.info/json"
-CACHE_DIR = "/tmp/radio_cache"
+# 跨平台缓存目录：放在脚本所在目录下的 cache/，避免依赖系统 /tmp
+CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cache")
 CACHE_TTL = 3600
 os.makedirs(CACHE_DIR, exist_ok=True)
 
@@ -172,25 +172,37 @@ def _cache_key(name: str) -> str:
     return os.path.join(CACHE_DIR, name.replace("/", "_") + ".json")
 
 
-def _cache_get(name: str) -> Optional[dict]:
+def _cache_get(name: str):
     path = _cache_key(name)
     try:
         if os.path.exists(path):
             with open(path, "r") as f:
                 data = json.load(f)
-            if time.time() - data.get("_ts", 0) < CACHE_TTL:
-                return data
+            if isinstance(data, dict) and "_ts" in data:
+                if time.time() - data.get("_ts", 0) < CACHE_TTL:
+                    # 兼容以 {"_ts":..., "payload":...} 包装的列表型缓存
+                    return data.get("payload", data)
+            elif isinstance(data, dict):
+                # 旧格式：直接带 _ts 字段的字典
+                if time.time() - data.get("_ts", 0) < CACHE_TTL:
+                    return data
     except (json.JSONDecodeError, OSError):
         pass
     return None
 
 
-def _cache_set(name: str, data: dict) -> None:
+def _cache_set(name: str, data) -> None:
     path = _cache_key(name)
-    data["_ts"] = time.time()
+    # 列表型数据（countries/tags/stations）无法直接注入 _ts，统一包装
+    if isinstance(data, dict):
+        data = dict(data)
+        data["_ts"] = time.time()
+        payload = data
+    else:
+        payload = {"_ts": time.time(), "payload": data}
     try:
         with open(path, "w") as f:
-            json.dump(data, f, ensure_ascii=False)
+            json.dump(payload, f, ensure_ascii=False)
     except OSError:
         pass
 
@@ -815,7 +827,8 @@ async def get_regions():
 
 
 # ---------- 静态文件 ----------
-app.mount("/", StaticFiles(directory=r"/workspace/streaming-portal/radio/static", html=True), name="static")
+STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
 
 
 # ---------- 启动 ----------

@@ -12,6 +12,8 @@ import re
 import logging
 import hashlib
 import html as html_module
+import ipaddress
+import socket
 from pathlib import Path
 from typing import Optional
 from collections import defaultdict, OrderedDict
@@ -263,6 +265,43 @@ LANGUAGE_MAP = {
     "ell": "Ελληνικά", "hye": "Հայերեն", "kat": "ქართული",
     "aze": "Azərbaycan", "kaz": "Қазақша", "uzb": "O'zbek",
 }
+
+
+# 内网/私有地址黑名单（字符串快速拦截）
+_PRIVATE_HOST_FRAGMENTS = (
+    '127.0.0.1', 'localhost', '0.0.0.0', '::1', '169.254.', '10.',
+    '172.16.', '172.17.', '172.18.', '172.19.', '172.2', '172.3',
+    '192.168.', '100.6', '100.64.', '100.65', '100.66', '100.67',
+    '100.68', '100.69', '100.7', '100.8', '100.9', '100.1', '100.11',
+    '100.12', '100.13', '100.14', '100.15', '100.16', '100.17',
+    '100.18', '100.19', '100.2', '100.3', '100.4', '100.5',
+    'fe80:', 'fc00:', 'fd00:', '::',
+)
+
+
+def _is_blocked_host(host: str) -> bool:
+    """是否为内网/私有/保留地址（防止 SSRF）"""
+    host = (host or "").strip().lower().rstrip(".")
+    if not host:
+        return True
+    if host in ("localhost", "0.0.0.0", "::1", "[::1]"):
+        return True
+    if any(frag in host for frag in _PRIVATE_HOST_FRAGMENTS):
+        return True
+    # 解析域名并校验每个 IP
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except (socket.gaierror, UnicodeError, ValueError):
+        return True  # 解析失败一律拒绝（fail closed）
+    for info in infos:
+        try:
+            ip = ipaddress.ip_address(info[4][0])
+        except (ValueError, IndexError, TypeError):
+            continue
+        if (ip.is_private or ip.is_loopback or ip.is_link_local
+                or ip.is_multicast or ip.is_unspecified or ip.is_reserved):
+            return True
+    return False
 
 
 def sanitize_input(value: Optional[str], max_length: int = 100) -> Optional[str]:
@@ -607,6 +646,8 @@ async def proxy_playlist(url: str = Query(..., description="原始m3u8地址")):
         raise HTTPException(status_code=400, detail="无效的URL")
 
     parsed = _urlparse(url)
+    if _is_blocked_host(parsed.hostname):
+        raise HTTPException(status_code=400, detail="禁止访问内网地址")
     base_url = f"{parsed.scheme}://{parsed.netloc}"
     path_base = parsed.path.rsplit("/", 1)[0] + "/" if "/" in parsed.path else "/"
 
@@ -675,6 +716,10 @@ async def proxy_segment(url: str = Query(..., description="原始TS片段地址"
     """代理TS视频片段"""
     if not re.match(r'^https?://[a-zA-Z0-9._\-/:?=&%#+~@\[\]]+$', url, re.IGNORECASE):
         raise HTTPException(status_code=400, detail="无效的URL")
+
+    parsed_seg = _urlparse(url)
+    if _is_blocked_host(parsed_seg.hostname):
+        raise HTTPException(status_code=400, detail="禁止访问内网地址")
 
     try:
         async with httpx.AsyncClient(timeout=20, verify=False, follow_redirects=True) as client:
